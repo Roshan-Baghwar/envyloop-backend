@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from app.routes import auth
 from app.db.base import Base
 from app.db.session import engine
+import app.models 
 
 app = FastAPI(title="Envyloop AI")
 
