@@ -6,12 +6,12 @@ from app.db.session import AsyncSessionLocal
 from app.models.user import User
 from app.schemas.auth import UserCreate, UserLogin, Token
 from app.core.security import hash_password, verify_password, create_access_token
+from app.api.deps import get_current_user
+from app.api.deps import get_db
+from app.schemas.auth import UserResponse
+from fastapi.security import OAuth2PasswordRequestForm
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
-
-async def get_db():
-    async with AsyncSessionLocal() as session:
-        yield session
 
 @router.post("/signup", response_model=Token)
 async def signup(user_data: UserCreate, db: AsyncSession = Depends(get_db)):
@@ -35,13 +35,20 @@ async def signup(user_data: UserCreate, db: AsyncSession = Depends(get_db)):
     return {"access_token": access_token, "token_type": "bearer"}
 
 @router.post("/login", response_model=Token)
-async def login(user_data: UserLogin, db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(User).where(User.email == user_data.email))
+async def login(form_data: OAuth2PasswordRequestForm = Depends(), db: AsyncSession = Depends(get_db)):
+    email = form_data.username
+    password = form_data.password
+
+    result = await db.execute(select(User).where(User.email == email))
     user = result.scalar_one_or_none()
 
-    if not user or not verify_password(user_data.password, user.hashed_password):
+    if not user or not verify_password(password, user.hashed_password):
         raise HTTPException(status_code=401, detail="Invalid credentials")
 
     access_token = create_access_token({"sub": str(user.id)})
 
     return {"access_token": access_token, "token_type": "bearer"}
+
+@router.get("/me", response_model=UserResponse)
+async def get_me(current_user: User = Depends(get_current_user)):
+    return current_user
