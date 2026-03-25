@@ -41,7 +41,7 @@ async def get_trades(
     trade_type: str | None = None,
     strategy: str | None = None,
     skip: int = 0,
-    limit: int = Query(10, le=100),
+    limit: int = Query(10, le = 100),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
@@ -62,3 +62,30 @@ async def get_trades(
     trades = result.scalars().all()
 
     return trades
+
+@router.get("/analytics")
+async def get_trade_analytics(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    result = await db.execute(
+        select(Trade).where(Trade.user_id == current_user.id)
+    )
+    trades = result.scalars().all()
+
+    total_trades = len(trades)
+
+    total_pnl = sum(t.pnl or 0 for t in trades)
+
+    winning_trades = len([t for t in trades if t.pnl and t.pnl > 0])
+    losing_trades = len([t for t in trades if t.pnl and t.pnl < 0])
+
+    win_rate = (winning_trades / total_trades * 100) if total_trades > 0 else 0
+
+    return {
+        "total_trades": total_trades,
+        "total_pnl": total_pnl,
+        "winning_trades": winning_trades,
+        "losing_trades": losing_trades,
+        "win_rate": round(win_rate, 2)
+    }
