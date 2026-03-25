@@ -6,6 +6,7 @@ from app.models.trade import Trade
 from app.models.user import User
 from app.schemas.trade import TradeCreate, TradeResponse
 from sqlalchemy import select
+from fastapi import Query
 
 router = APIRouter(prefix="/trades", tags=["Trades"])
 
@@ -36,11 +37,28 @@ async def create_trade(
 
 @router.get("/", response_model = list[TradeResponse])
 async def get_trades(
+    symbol: str | None = None,
+    trade_type: str | None = None,
+    strategy: str | None = None,
+    skip: int = 0,
+    limit: int = Query(10, le=100),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    result = await db.execute(
-        select(Trade).where(Trade.user_id == current_user.id)
-    )
+    query = select(Trade).where(Trade.user_id == current_user.id)
+
+    if symbol:
+        query = query.where(Trade.symbol == symbol)
+
+    if trade_type:
+        query = query.where(Trade.trade_type == trade_type)
+
+    if strategy:
+        query = query.where(Trade.strategy == strategy)
+
+    query = query.offset(skip).limit(limit)
+
+    result = await db.execute(query)
     trades = result.scalars().all()
+
     return trades
