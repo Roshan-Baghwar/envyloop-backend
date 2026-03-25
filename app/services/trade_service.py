@@ -5,15 +5,15 @@ from app.models.trade import Trade
 
 async def create_trade(db: AsyncSession, user_id: int, trade_data):
     new_trade = Trade(
-        user_id=user_id,
-        symbol=trade_data.symbol,
-        entry_price=trade_data.entry_price,
-        exit_price=trade_data.exit_price,
-        lot_size=trade_data.lot_size,
-        pnl=trade_data.pnl,
-        trade_type=trade_data.trade_type,
-        strategy=trade_data.strategy,
-        notes=trade_data.notes
+        user_id = user_id,
+        symbol = trade_data.symbol,
+        entry_price = trade_data.entry_price,
+        exit_price = trade_data.exit_price,
+        lot_size = trade_data.lot_size,
+        pnl = trade_data.pnl,
+        trade_type = trade_data.trade_type,
+        strategy = trade_data.strategy,
+        notes = trade_data.notes
     )
 
     db.add(new_trade)
