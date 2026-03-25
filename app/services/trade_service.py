@@ -1,6 +1,8 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from app.models.trade import Trade
+from sqlalchemy import func
+from datetime import date
 
 
 async def create_trade(db: AsyncSession, user_id: int, trade_data):
@@ -108,3 +110,54 @@ async def get_strategy_analytics(db: AsyncSession, user_id: int):
         data["win_rate"] = round((wins / total * 100), 2) if total > 0 else 0
 
     return strategy_data
+
+
+async def get_daily_pnl(db: AsyncSession, user_id: int):
+    result = await db.execute(
+        select(
+            func.date(Trade.created_at).label("date"),
+            func.sum(Trade.pnl).label("total_pnl")
+        )
+        .where(Trade.user_id == user_id)
+        .group_by(func.date(Trade.created_at))
+        .order_by(func.date(Trade.created_at))
+    )
+
+    rows = result.all()
+
+    return [
+        {
+            "date": str(row.date),
+            "pnl": float(row.total_pnl or 0)
+        }
+        for row in rows
+    ]
+
+
+async def get_equity_curve(db: AsyncSession, user_id: int):
+    # reuse daily pnl query
+    result = await db.execute(
+        select(
+            func.date(Trade.created_at).label("date"),
+            func.sum(Trade.pnl).label("total_pnl")
+        )
+        .where(Trade.user_id == user_id)
+        .group_by(func.date(Trade.created_at))
+        .order_by(func.date(Trade.created_at))
+    )
+
+    rows = result.all()
+
+    equity = 0
+    curve = []
+
+    for row in rows:
+        daily_pnl = float(row.total_pnl or 0)
+        equity += daily_pnl
+
+        curve.append({
+            "date": str(row.date),
+            "equity": equity
+        })
+
+    return curve
