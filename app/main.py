@@ -3,10 +3,13 @@ from app.routes import auth
 from app.db.base import Base
 from app.db.session import engine
 import app.models 
+import app.db.models
+from app.routes import trade
 
 app = FastAPI(title="Envyloop AI")
 
 app.include_router(auth.router)
+app.include_router(trade.router)
 
 @app.on_event("startup")
 async def startup():
