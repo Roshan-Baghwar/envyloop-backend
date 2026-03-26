@@ -8,14 +8,11 @@ from app.services.trade_service import get_daily_pnl
 from app.services.trade_service import get_equity_curve
 from app.services.trade_service import update_trade
 from app.services.trade_service import delete_trade
+from app.services.trade_service import create_trade
+from app.services.trade_service import get_trades
+from app.services.trade_service import get_trade_analytics
+from app.services.trade_service import get_strategy_analytics
 from uuid import UUID
-
-from app.services.trade_service import (
-    create_trade,
-    get_trades,
-    get_trade_analytics,
-    get_strategy_analytics
-)
 
 router = APIRouter(prefix="/trades", tags = ["Trades"])
 
