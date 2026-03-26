@@ -3,9 +3,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_db, get_current_user
 from app.models.user import User
-from app.schemas.trade import TradeCreate, TradeResponse
+from app.schemas.trade import TradeCreate, TradeResponse, TradeUpdate
 from app.services.trade_service import get_daily_pnl
 from app.services.trade_service import get_equity_curve
+from app.services.trade_service import update_trade
+from uuid import UUID
 
 from app.services.trade_service import (
     create_trade,
@@ -77,3 +79,18 @@ async def get_equity_curve_route(
     current_user: User = Depends(get_current_user)
 ):
     return await get_equity_curve(db, current_user.id)
+
+
+@router.patch("/{trade_id}", response_model = TradeResponse)
+async def update_trade_route(
+    trade_id: UUID,
+    trade_data: TradeUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    return await update_trade(
+        db,
+        current_user.id,
+        trade_id,
+        trade_data
+    )

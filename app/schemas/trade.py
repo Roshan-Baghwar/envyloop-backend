@@ -31,3 +31,15 @@ class TradeResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+# Update Trade
+class TradeUpdate(BaseModel):
+    symbol: Optional[str] = None
+    entry_price: Optional[float] = None
+    exit_price: Optional[float] = None
+    lot_size: Optional[float] = None
+    pnl: Optional[float] = None
+    trade_type: Optional[str] = None
+    strategy: Optional[str] = None
+    notes: Optional[str] = None

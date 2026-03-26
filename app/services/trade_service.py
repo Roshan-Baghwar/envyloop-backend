@@ -3,6 +3,8 @@ from sqlalchemy import select
 from app.models.trade import Trade
 from sqlalchemy import func
 from datetime import date
+from fastapi import HTTPException
+from uuid import UUID
 
 
 async def create_trade(db: AsyncSession, user_id: int, trade_data):
@@ -161,3 +163,34 @@ async def get_equity_curve(db: AsyncSession, user_id: int):
         })
 
     return curve
+
+
+async def update_trade(
+    db: AsyncSession,
+    user_id: UUID,
+    trade_id: UUID,
+    trade_data
+):
+    result = await db.execute(
+        select(Trade).where(Trade.id == trade_id)
+    )
+    trade = result.scalar_one_or_none()
+
+    # Trade not found
+    if not trade:
+        raise HTTPException(status_code=404, detail="Trade not found")
+
+    # Unauthorized
+    if trade.user_id != user_id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+
+    # Only update provided fields
+    update_data = trade_data.dict(exclude_unset=True)
+
+    for key, value in update_data.items():
+        setattr(trade, key, value)
+
+    await db.commit()
+    await db.refresh(trade)
+
+    return trade
