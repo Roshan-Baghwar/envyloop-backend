@@ -7,6 +7,7 @@ from app.schemas.trade import TradeCreate, TradeResponse, TradeUpdate
 from app.services.trade_service import get_daily_pnl
 from app.services.trade_service import get_equity_curve
 from app.services.trade_service import update_trade
+from app.services.trade_service import delete_trade
 from uuid import UUID
 
 from app.services.trade_service import (
@@ -93,4 +94,17 @@ async def update_trade_route(
         current_user.id,
         trade_id,
         trade_data
+    )
+
+
+@router.delete("/{trade_id}")
+async def delete_trade_route(
+    trade_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    return await delete_trade(
+        db,
+        current_user.id,
+        trade_id
     )

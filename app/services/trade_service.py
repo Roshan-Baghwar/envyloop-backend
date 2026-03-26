@@ -194,3 +194,28 @@ async def update_trade(
     await db.refresh(trade)
 
     return trade
+
+
+async def delete_trade(
+    db: AsyncSession,
+    user_id: UUID,
+    trade_id: UUID
+):
+    result = await db.execute(
+        select(Trade).where(Trade.id == trade_id)
+    )
+    trade = result.scalar_one_or_none()
+
+    # Not found
+    if not trade:
+        raise HTTPException(status_code=404, detail="Trade not found")
+
+    # Unauthorized
+    if trade.user_id != user_id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+
+    # Delete
+    await db.delete(trade)
+    await db.commit()
+
+    return {"message": "Trade deleted successfully"}
