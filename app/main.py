@@ -5,8 +5,17 @@ from app.db.session import engine
 import app.models 
 import app.db.models
 from app.routes import trade
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="Envyloop AI")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 app.include_router(auth.router)
 app.include_router(trade.router)
