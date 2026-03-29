@@ -1,36 +1,50 @@
 from pydantic import BaseModel, EmailStr, Field
 from uuid import UUID
 from datetime import datetime
+from typing import Optional
 
 
-# Base
-class UserBase(BaseModel):
+# ── Request schemas ──────────────────────────────────────────
+
+class UserCreate(BaseModel):
     email: EmailStr
-
-
-# Register request
-class UserCreate(UserBase):
     password: str = Field(min_length=6)
 
 
-# Login request
 class UserLogin(BaseModel):
     email: EmailStr
     password: str
 
 
-# Response (safe user data)
-class UserResponse(UserBase):
+# ── Response schemas ─────────────────────────────────────────
+
+class UserResponse(BaseModel):
     id: UUID
+    email: EmailStr
     is_active: bool
     is_superuser: bool
+    binance_connected: bool
     created_at: datetime
+    updated_at: datetime
 
     class Config:
         from_attributes = True
 
 
-# Token response
+# ── Binance connection ────────────────────────────────────────
+
+class BinanceConnect(BaseModel):
+    api_key: str = Field(min_length=10)
+    api_secret: str = Field(min_length=10)
+
+
+class BinanceConnectResponse(BaseModel):
+    message: str
+    binance_connected: bool
+
+
+# ── Token ─────────────────────────────────────────────────────
+
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
