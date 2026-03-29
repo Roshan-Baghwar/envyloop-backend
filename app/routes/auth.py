@@ -13,7 +13,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
-@router.post("/signup", response_model = Token, status_code = 201)
+@router.post("/signup", response_model=Token, status_code=201)
 async def signup(user_data: UserCreate, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(User).where(User.email == user_data.email))
     existing_user = result.scalar_one_or_none()
@@ -22,8 +22,8 @@ async def signup(user_data: UserCreate, db: AsyncSession = Depends(get_db)):
         raise HTTPException(status_code=400, detail="Email already registered")
 
     new_user = User(
-    email = user_data.email,
-    hashed_password = hash_password(user_data.password)
+        email=user_data.email,
+        hashed_password=hash_password(user_data.password)
     )
 
     db.add(new_user)
@@ -31,10 +31,10 @@ async def signup(user_data: UserCreate, db: AsyncSession = Depends(get_db)):
     await db.refresh(new_user)
 
     access_token = create_access_token({"sub": str(new_user.id)})
-
     return {"access_token": access_token, "token_type": "bearer"}
 
-@router.post("/login", response_model = Token, status_code = 201)
+
+@router.post("/login", response_model=Token, status_code=200)
 async def login(form_data: OAuth2PasswordRequestForm = Depends(), db: AsyncSession = Depends(get_db)):
     email = form_data.username
     password = form_data.password
@@ -46,9 +46,9 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends(), db: AsyncSessi
         raise HTTPException(status_code=401, detail="Invalid credentials")
 
     access_token = create_access_token({"sub": str(user.id)})
-
     return {"access_token": access_token, "token_type": "bearer"}
 
-@router.get("/me", response_model = UserResponse)
+
+@router.get("/me", response_model=UserResponse)
 async def get_me(current_user: User = Depends(get_current_user)):
     return current_user
