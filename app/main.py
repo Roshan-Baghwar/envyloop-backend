@@ -3,6 +3,7 @@ from app.routes import auth
 from app.routes import trade
 from app.routes import binance
 from app.routes import insights
+from app.routes import users
 from app.db.base import Base
 from app.db.session import engine
 import app.models
@@ -23,6 +24,7 @@ app.include_router(auth.router)
 app.include_router(trade.router)
 app.include_router(binance.router)
 app.include_router(insights.router)
+app.include_router(users.router)
 
 @app.on_event("startup")
 async def startup():
