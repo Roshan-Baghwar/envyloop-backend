@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import String, Boolean, DateTime
+from sqlalchemy import String, Boolean, DateTime, Text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -39,7 +39,32 @@ class User(Base):
         default=False
     )
 
+    # Binance API credentials (stored encrypted — we'll add encryption in a later step)
+    binance_api_key: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+        default=None
+    )
+
+    binance_api_secret: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+        default=None
+    )
+
+    # Has the user connected their Binance account
+    binance_connected: Mapped[bool] = mapped_column(
+        Boolean,
+        default=False
+    )
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime,
         default=datetime.utcnow
+    )
+
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow
     )
