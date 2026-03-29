@@ -8,3 +8,5 @@ python-jose[cryptography]
 python-dotenv
 email-validator
 python-multipart
+python-binance
+cryptography
