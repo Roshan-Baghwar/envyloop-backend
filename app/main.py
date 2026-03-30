@@ -10,7 +10,11 @@ import app.models
 import app.db.models
 from fastapi.middleware.cors import CORSMiddleware
 
-app = FastAPI(title="Envyloop AI")
+app = FastAPI(
+    title="Envyloop AI",
+    description="AI-powered trading analytics platform",
+    version="1.0.0",
+)
 
 app.add_middleware(
     CORSMiddleware,

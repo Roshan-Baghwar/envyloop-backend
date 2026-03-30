@@ -39,7 +39,6 @@ class User(Base):
         default=False
     )
 
-    # Binance API credentials (stored encrypted — we'll add encryption in a later step)
     binance_api_key: Mapped[str | None] = mapped_column(
         Text,
         nullable=True,
@@ -52,7 +51,6 @@ class User(Base):
         default=None
     )
 
-    # Has the user connected their Binance account
     binance_connected: Mapped[bool] = mapped_column(
         Boolean,
         default=False
