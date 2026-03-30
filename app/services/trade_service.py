@@ -326,4 +326,16 @@ async def get_timeframe_analytics(db: AsyncSession, user_id: UUID) -> dict:
         timeframe_data[tf]["total_trades"] += 1
 
         if trade.pnl is not None:
-            timeframe_data[tf]["total_pnl"] += trade
+            timeframe_data[tf]["total_pnl"] += trade.pnl or 0
+            if trade.pnl > 0:
+                timeframe_data[tf]["wins"] += 1
+            elif trade.pnl < 0:
+                timeframe_data[tf]["losses"] += 1
+
+    for tf, data in timeframe_data.items():
+        total = data["total_trades"]
+        wins = data["wins"]
+        data["win_rate"] = round((wins / total * 100), 2) if total > 0 else 0
+        data["total_pnl"] = round(data["total_pnl"], 2)
+
+    return timeframe_data
