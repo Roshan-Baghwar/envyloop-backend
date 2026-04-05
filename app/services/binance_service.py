@@ -17,7 +17,7 @@ def validate_binance_credentials(api_key: str, api_secret: str) -> bool:
     """Test if the provided Binance API key and secret are valid."""
     try:
         client = Client(api_key, api_secret)
-        client.get_account()
+        client.futures_account_balance()
         return True
     except BinanceAPIException as e:
         raise HTTPException(
