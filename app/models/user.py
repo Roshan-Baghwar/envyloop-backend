@@ -56,6 +56,12 @@ class User(Base):
         default=False
     )
 
+    avatar_url: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+        default=None
+    )
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime,
         default=datetime.utcnow

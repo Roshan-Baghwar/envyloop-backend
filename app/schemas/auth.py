@@ -22,6 +22,7 @@ class UserResponse(BaseModel):
     binance_connected: bool
     created_at: datetime
     updated_at: datetime
+    avatar_url: Optional[str] = None
 
     class Config:
         from_attributes = True

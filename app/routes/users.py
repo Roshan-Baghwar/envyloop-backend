@@ -1,10 +1,11 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, UploadFile, File
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_db, get_current_user
 from app.models.user import User
 from app.schemas.auth import UserResponse
 from app.schemas.user import UserProfileUpdate, PasswordChange, UserSettingsResponse
+from app.services.upload_service import upload_avatar
 from app.services.user_service import (
     update_user_email,
     change_password,
@@ -60,3 +61,14 @@ async def delete_user_account(
     current_user: User = Depends(get_current_user),
 ):
     return await delete_account(db, current_user.id)
+
+
+# ── Upload Avatar ────────────────────────────────────────────
+
+@router.post("/me/avatar", response_model=UserResponse)
+async def upload_user_avatar(
+    file: UploadFile = File(...),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return await upload_avatar(db, current_user.id, file)
